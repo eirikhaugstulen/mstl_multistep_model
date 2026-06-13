@@ -129,7 +129,12 @@ class RunConfig(BaseModel):
 class ChapModelConfiguration(BaseModel):
     """Wrapper YAML that ``chap eval``/``chap forecast`` hands to the model."""
 
-    model_config = ConfigDict(extra="forbid")
+    # chap-core's REST/backtest path serializes the whole ConfiguredModelDB row into
+    # model_configuration_for_run.yaml (id, model_template_id, name, archived, uses_chapkit,
+    # prediction_length) on top of the two fields below. That contract is stable through
+    # chap-core v2.1.0 / master, so the wrapper must ignore unknown keys or training fails at
+    # config-parse with extra_forbidden. The inner RunConfig stays strict to still validate knobs.
+    model_config = ConfigDict(extra="ignore")
 
     additional_continuous_covariates: list[str] = Field(default_factory=list)
     user_option_values: RunConfig = Field(default_factory=RunConfig)
